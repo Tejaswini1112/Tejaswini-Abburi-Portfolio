@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Portfolio from './components/Portfolio.jsx'
 import ChatDrawer from './components/ChatDrawer.jsx'
@@ -7,17 +7,9 @@ export default function App() {
   const [showIntro, setShowIntro] = useState(true)
   const [introComplete, setIntroComplete] = useState(false)
 
-  // Skip intro if already seen
-  useEffect(() => {
-    const seen = localStorage.getItem('uf_intro_seen')
-    if (seen) {
-      setShowIntro(false)
-      setIntroComplete(true)
-    }
-  }, [])
+  // Always show intro on every visit - no localStorage check
 
   const handleIntroEnd = () => {
-    localStorage.setItem('uf_intro_seen', '1')
     setShowIntro(false)
     setTimeout(() => setIntroComplete(true), 500)
   }
@@ -49,6 +41,29 @@ export default function App() {
 }
 
 function IntroVideo({ onComplete }) {
+  const videoRef = useRef(null)
+  const [muted, setMuted] = useState(true)
+
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+
+    const handleEnded = () => {
+      video.style.display = 'none'
+      onComplete()
+    }
+
+    video.addEventListener('ended', handleEnded)
+    return () => video.removeEventListener('ended', handleEnded)
+  }, [onComplete])
+
+  const toggleMute = () => {
+    const video = videoRef.current
+    if (!video) return
+    video.muted = !video.muted
+    setMuted(video.muted)
+  }
+
   return (
     <motion.div
       initial={{ opacity: 1 }}
@@ -58,20 +73,32 @@ function IntroVideo({ onComplete }) {
     >
       <div className="relative w-full h-full">
         <video
+          ref={videoRef}
           src="https://teju.zo.space/story-intro.mp4"
           autoPlay
           muted
           playsInline
+          loop={false}
+          controls={false}
           onEnded={onComplete}
           onClick={onComplete}
+          preload="metadata"
           className="w-full h-full object-cover cursor-pointer"
         />
-        <button
-          onClick={onComplete}
-          className="absolute bottom-8 right-8 px-4 py-2 bg-white/10 backdrop-blur-sm border border-white/20 text-white/70 font-mono text-xs tracking-wider hover:bg-white/20 transition"
-        >
-          SKIP INTRO
-        </button>
+        <div className="absolute bottom-8 right-8 flex gap-2">
+          <button
+            onClick={toggleMute}
+            className="px-4 py-2 bg-white/10 backdrop-blur-sm border border-white/20 text-white/70 font-mono text-xs tracking-wider hover:bg-white/20 transition"
+          >
+            {muted ? '🔊 UNMUTE' : '🔇 MUTE'}
+          </button>
+          <button
+            onClick={onComplete}
+            className="px-4 py-2 bg-white/10 backdrop-blur-sm border border-white/20 text-white/70 font-mono text-xs tracking-wider hover:bg-white/20 transition"
+          >
+            SKIP INTRO
+          </button>
+        </div>
       </div>
     </motion.div>
   )

@@ -1,3 +1,3 @@
 #!/bin/bash
 cd /home/workspace/tejaswini-portfolio/dist
-exec python3 -m http.server ${PORT:-3000}
+exec npx serve -l ${PORT:-3000}

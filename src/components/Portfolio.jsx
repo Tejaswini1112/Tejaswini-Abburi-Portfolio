@@ -3,7 +3,7 @@ import { motion, useInView } from 'framer-motion'
 import { toast } from 'sonner'
 import {
   Mail, Phone, Linkedin, Github, MapPin, Briefcase,
-  Coffee, Crown, Rocket, ArrowUpRight, Send, HeartHandshake, Brain,
+  Coffee, Crown, Rocket, ArrowUpRight, Send, HeartHandshake, Brain, Play,
 } from 'lucide-react'
 import { TEJASWINI, JOURNEY, PROJECTS, TIERS } from '@/lib/tejaswini.js'
 import { getMemory, getRecollection, getMood, computeMode, remember, bump } from '@/lib/memory.js'
@@ -100,6 +100,11 @@ export default function Portfolio() {
     ALLY:         { tag: 'ally · system stabilization layer',  line: 'The system recognizes your contribution. Stability increases with your participation.' },
   }[viewerMode]
 
+  const replayIntro = () => {
+    localStorage.removeItem('uf_intro_seen')
+    window.location.reload()
+  }
+
   return (
     <section className="relative w-full min-h-screen overflow-visible bg-black text-white" data-testid="portfolio">
       {/* Gold sparkles */}
@@ -148,23 +153,22 @@ export default function Portfolio() {
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <a
             href="#schedule-call"
-            className="group inline-flex items-center gap-2 px-7 py-4 font-mono text-xs tracking-[0.3em] bg-amber-400 text-black hover:bg-amber-300 transition"
-            style={{ clipPath: 'polygon(6% 0, 100% 0, 94% 100%, 0 100%)' }}
+            className="group inline-flex items-center gap-2 px-7 py-4 font-mono text-xs tracking-[0.3em] bg-gold text-black hover:bg-amber-300 transition rounded-sm"
           >
-            <Briefcase className="w-4 h-4" /> SCHEDULE · HIRE ME
-            <ArrowUpRight className="w-4 h-4 opacity-60 group-hover:translate-x-1 transition" />
+            <Briefcase className="w-4 h-4 flex-shrink-0" /> SCHEDULE · HIRE ME
+            <ArrowUpRight className="w-4 h-4 flex-shrink-0 opacity-60 group-hover:translate-x-1 transition" />
           </a>
           <a
             href={TEJASWINI.linkedin} target="_blank" rel="noreferrer"
-            className="inline-flex items-center gap-2 px-7 py-4 font-mono text-xs tracking-[0.3em] text-cyan-200 border border-cyan-400/50 hover:bg-cyan-400/10 transition"
+            className="inline-flex items-center gap-2 px-7 py-4 font-mono text-xs tracking-[0.3em] text-cyan-200 border border-cyan-400/50 hover:bg-cyan-400/10 transition rounded-sm"
           >
-            <Linkedin className="w-4 h-4" /> COLLABORATE
+            <Linkedin className="w-4 h-4 flex-shrink-0" /> COLLABORATE
           </a>
           <a
             href="#funding-stripe"
-            className="inline-flex items-center gap-2 px-7 py-4 font-mono text-xs tracking-[0.3em] text-amber-300 border border-amber-400/50 hover:bg-amber-400/10 transition"
+            className="inline-flex items-center gap-2 px-7 py-4 font-mono text-xs tracking-[0.3em] text-amber-300 border border-amber-400/50 hover:bg-amber-400/10 transition rounded-sm"
           >
-            <HeartHandshake className="w-4 h-4" /> TIP OR FUND A BUILD
+            <HeartHandshake className="w-4 h-4 flex-shrink-0" /> TIP OR FUND A BUILD
           </a>
         </div>
 
@@ -484,6 +488,16 @@ export default function Portfolio() {
         END OF TRANSMISSION · 2026
       </div>
       
+      {/* Replay intro button */}
+      <div className="pb-8 text-center">
+        <button
+          onClick={replayIntro}
+          className="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded hover:bg-white/10 transition text-xs font-mono text-white/50 hover:text-white/70"
+        >
+          <Play className="w-3 h-3" /> REPLAY INTRO
+        </button>
+      </div>
+
       {/* Zo footer badge */}
       <div className="pb-8 text-center">
         <a 
