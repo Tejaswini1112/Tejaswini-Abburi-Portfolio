@@ -1,0 +1,60 @@
+#!/bin/bash
+# Clean, cinematic video with text overlays at BOTTOM ONLY
+cd /home/workspace/tejaswini-portfolio/public
+
+FONT="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+INPUT="story-intro-no-text.mp4"
+AUDIO="/home/.z/chat-uploads/AUDIO-2026-04-23-14-34-05-1553f7d4efc3.mp3"
+
+# Scene timestamps (seconds) and BOTTOM-ONLY text
+# Format: start_time:end_time:"Main Text":"Sub Text"
+declare -A scenes=(
+  ["0:6"]="A FORCE AWAKENS":"where data meets purpose"
+  ["6:11"]="THE JOURNEY BEGINS":"Through shadows and shapes"
+  ["11:17"]="THE STRUGGLE":"Seeing beyond the ordinary"
+  ["17:23"]="SCIENCE THE BREAKTHROUGH":"Innovation emerges from darkness"
+  ["23:29"]="NOT DISCOVERED. BUILT.":"She engineered her own path"
+  ["29:35"]="FROM IDEA TO IMPACT":"Every rejection a lesson"
+  ["35:42"]="THE HUMAN ELEMENT":"Research meets heart"
+  ["42:46"]="INTRODUCING TEJASWINI ABBURI":"AI/ML Researcher · Engineer · Founder"
+)
+
+rm -f seg_*.mp4
+
+for scene in "${!scenes[@]}"; do
+  IFS=':' read -r start end <<< "$scene"
+  IFS=':' read -r main sub <<< "${scenes[$scene]}"
+  
+  output="seg_${start}.mp4"
+  
+  # Create text overlay at BOTTOM ONLY - smaller, cinematic
+  ffmpeg -y -ss "$start" -i "$INPUT" -t $((end-start)) \
+    -vf "drawtext=fontfile=$FONT:text='$main':fontcolor=white:fontsize=48:x=(w-text_w)/2:y=h-120:borderw=2:bordercolor=black@0.8:enable='between(t,0,$((end-start)))',drawtext=fontfile=$FONT:text='$sub':fontcolor=orange:fontsize=28:x=(w-text_w)/2:y=h-70:borderw=1:bordercolor=black@0.6:enable='between(t,0,$((end-start)))'" \
+    -c:v libx264 -preset fast -crf 18 -c:a copy \
+    -movflags +faststart "$output" 2>/dev/null
+  
+  echo "Created $output: $main"
+done
+
+# Concatenate all segments
+cat > concat.txt << 'EOF'
+EOF
+
+for scene in "${!scenes[@]}"; do
+  IFS=':' read -r start end <<< "$scene"
+  echo "file 'seg_${start}.mp4'" >> concat.txt
+done
+
+# Add audio and finalize
+ffmpeg -y -f concat -safe 0 -i concat.txt -i "$AUDIO" \
+  -c:v libx264 -preset fast -crf 18 -c:a aac -b:a 192k \
+  -movflags +faststart \
+  -shortest \
+  story-intro.mp4 2>/dev/null
+
+echo ""
+echo "=== FINAL VIDEO ==="
+ffprobe -i story-intro.mp4 2>&1 | grep -E "Duration|Audio|Video"
+
+rm -f seg_*.mp4 concat.txt
+ls -lh story-intro.mp4

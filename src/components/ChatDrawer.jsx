@@ -31,13 +31,18 @@ export default function ChatDrawer() {
   const scrollRef = useRef(null)
   const loadedRef = useRef(false)
 
-  // Load history on mount
+  // Load history on mount (only if non-empty)
   useEffect(() => {
     if (loadedRef.current) return
     loadedRef.current = true
     fetch(`${API}/chat/history/${sessionId()}`)
       .then(r => r.json())
-      .then(data => data.messages && setMessages(data.messages))
+      .then(data => {
+        // Only use history if it has messages
+        if (data.messages && data.messages.length > 0) {
+          setMessages(data.messages)
+        }
+      })
       .catch(() => {})
   }, [])
 

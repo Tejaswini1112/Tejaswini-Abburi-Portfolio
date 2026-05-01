@@ -8,7 +8,7 @@ import {
 import { TEJASWINI, JOURNEY, PROJECTS, TIERS } from '@/lib/tejaswini.js'
 import { getMemory, getRecollection, getMood, computeMode, remember, bump } from '@/lib/memory.js'
 
-// API base - zo.space routes (absolute URL for cross-origin calls from Zo Site)
+// API base - local Zo Site server (same origin)
 const API = 'https://teju.zo.space/api'
 
 const TIER_ICONS = { tip: Coffee, create: Rocket, founder: Crown }
@@ -18,12 +18,18 @@ const TIER_HINTS = {
   founder: 'Unlocks the hidden founder page plus a direct line.',
 }
 
+const PAYMENT_LINKS = {
+  tip: 'https://buy.stripe.com/bJecN5fQ61Icg6qddA8bS06',
+  create: 'https://buy.stripe.com/8x214n33kdqUaM6b5s8bS07',
+  founder: 'https://buy.stripe.com/00w3cv33k2Mg9I25L88bS08'
+};
+
 function formatUsd(amount) {
   const n = Number(amount)
   return Number.isNaN(n) ? '—' : n % 1 === 0 ? `${n}` : n.toFixed(2)
 }
 
-export default function Portfolio() {
+export default function Portfolio({ onWatchIntro }) {
   const [email, setEmail] = useState('')
   const [packages, setPackages] = useState(TIERS)
   const [loading, setLoading] = useState(null)
@@ -48,17 +54,11 @@ export default function Portfolio() {
     setLoading(pkg)
     remember({ supported: pkg })
     bump('investor_intent', 3)
-    try {
-      const res = await fetch(`${API}/payments/checkout`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ package_id: pkg, origin_url: window.location.origin }),
-      })
-      const data = await res.json()
-      if (data.url) window.location.href = data.url
-      else throw new Error('No checkout URL')
-    } catch {
-      toast.error('Payment session failed. Try again.')
+    // Direct redirect to Stripe payment link
+    if (PAYMENT_LINKS[pkg]) {
+      window.location.href = PAYMENT_LINKS[pkg]
+    } else {
+      toast.error('Payment option not available.')
       setLoading(null)
     }
   }
@@ -417,7 +417,7 @@ export default function Portfolio() {
                   <Icon className="w-7 h-7 text-amber-300 mb-3" />
                   <div className="font-display text-2xl text-white mb-3">{p.name}</div>
                   <div className="flex items-baseline justify-center gap-1.5 mb-1">
-                    <span className="font-display text-5xl text-amber-300 text-glow-gold tabular-nums">
+                    <span className="font-display text-5xl text-white font-bold tabular-nums">
                       ${formatUsd(p.amount)}
                     </span>
                     <span className="font-mono text-[10px] tracking-[0.2em] text-white/45">USD</span>
@@ -427,7 +427,7 @@ export default function Portfolio() {
                   <button
                     disabled={loading === p.id}
                     onClick={() => donate(p.id)}
-                    className="w-full py-3 font-mono text-[11px] tracking-[0.3em] bg-amber-400 text-black hover:bg-amber-300 disabled:opacity-40"
+                    className="w-full py-3 font-mono text-[11px] tracking-[0.3em] text-white font-bold bg-amber-400 hover:bg-yellow-300 disabled:opacity-40 rounded-sm"
                   >
                     {loading === p.id ? 'REDIRECTING...' : `${p.id === 'founder' ? 'BECOME FOUNDER' : p.id === 'tip' ? 'LEAVE A TIP' : 'FUND SOMETHING NEW'} →`}
                   </button>

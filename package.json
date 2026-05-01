@@ -1,7 +1,7 @@
 {
   "name": "tejaswini-portfolio",
-  "private": true,
   "version": "1.0.0",
+  "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -21,5 +21,9 @@
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
     "vite": "^6.0.7"
+  },
+  "build": {
+    "command": "bun run build",
+    "output": "dist"
   }
 }
